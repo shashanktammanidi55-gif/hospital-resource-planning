@@ -1,0 +1,27 @@
+# python
+.venv/
+venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# rebuilt by run_all.py
+warehouse/
+*.log
+
+# secrets
+.env
+*.key
+secrets.toml
+
+# survey responses and personal data
+responses/
+*responses*.csv
+*responses*.xlsx
+
+# editor and system files
+.vscode/
+.idea/
+.claude/
+Thumbs.db
+.DS_Store
