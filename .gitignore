@@ -22,6 +22,5 @@ responses/
 # editor and system files
 .vscode/
 .idea/
-.claude/
 Thumbs.db
 .DS_Store
