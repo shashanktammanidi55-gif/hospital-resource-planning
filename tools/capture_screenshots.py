@@ -1,6 +1,5 @@
 """Capture full-resolution screenshots of every dashboard page.
 
-Used for the questionnaire's synthetic dashboard examples and for Chapter 4 figures.
 Needs the dashboard running on http://localhost:8510 and Microsoft Edge installed.
 
     python tools/capture_screenshots.py
@@ -14,13 +13,13 @@ OUT = Path(__file__).resolve().parents[1] / "outputs" / "screenshots"
 BASE = "http://localhost:8510"
 
 PAGES = [
-    ("01_start_here", "/", None, 2300),
-    ("02_glance_normal", "/glance", None, 1900),
-    ("03_glance_shortage", "/glance", "Resource shortage", 1900),
-    ("04_patient_flow", "/flow", None, 2200),
-    ("05_resources_over_time", "/resources", None, 1900),
-    ("06_rule_vs_fcfs", "/compare", None, 2900),
-    ("07_data_checks_limits", "/data_limits", None, 1500),
+    ("01_start_here", "/", None, 1750),
+    ("02_glance_normal", "/glance", None, 2200),
+    ("03_glance_shortage", "/glance", "Resource shortage", 2200),
+    ("04_patient_flow", "/flow", None, 2700),
+    ("05_resources_over_time", "/resources", None, 2400),
+    ("06_rule_vs_fcfs", "/compare", None, 2600),
+    ("07_data_checks_limits", "/data_limits", None, 1850),
 ]
 
 
