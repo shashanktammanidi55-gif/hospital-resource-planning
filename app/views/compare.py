@@ -4,12 +4,18 @@ import plotly.express as px
 import plotly.graph_objects as go
 import streamlit as st
 
+import visuals
 from common import C, CLASS_NAMES, POLICY_COLOURS, chart, footer, page, q, section, sidebar_controls
 
-page("Compare policies", "Priority rule against first come, first served (FCFS), on the same patients and the same resources.")
+page("Compare policies", "Who should get the next free bed?")
 scenario, _ = sidebar_controls(show_policy=False)
 
-with st.expander("The two policies"):
+section("Two ways to run the queue", "Same five patients, different order")
+visuals.queue_example()
+st.markdown("<div class='small'>A made-up queue. Left is served first. Both rules are then tested on the same "
+            "patients, beds and staff.</div>", unsafe_allow_html=True)
+st.write("")
+with st.expander("What each class means"):
     st.markdown("**FCFS.** Whoever has waited longest is served first.")
     st.markdown("**Priority rule.** Requests are served by class, then by waiting time:")
     st.markdown("\n".join(f"- **{CLASS_NAMES[k]}**: {v.split(': ', 1)[1]}" for k, v in C.PRIORITY_CLASSES.items()))
@@ -77,20 +83,21 @@ t = pd.DataFrame(rows)
 order = list(C.SCENARIOS)
 c1, c2 = st.columns(2, gap="large")
 with c1:
+    st.markdown("**Average, with 95% interval**")
     fig = go.Figure()
     for pol in C.POLICIES:
         tt = t[t.policy == pol].set_index("scenario").reindex(order)
         fig.add_bar(x=order, y=tt["mean"], name=pol, marker_color=POLICY_COLOURS[pol],
                     error_y=dict(type="data", symmetric=False, array=tt.hi - tt["mean"], arrayminus=tt["mean"] - tt.lo,
                                  color="#374151", thickness=1.2))
-    fig.update_layout(barmode="group", yaxis_title=METRICS[metric][0], title=dict(text="Average with 95% interval",
-                                                                                   font=dict(size=13)))
+    fig.update_layout(barmode="group", yaxis_title=METRICS[metric][0])
     chart(fig, height=340)
 with c2:
+    st.markdown("**Every run**")
     fig = px.box(s, x="scenario", y=metric, color="policy", color_discrete_map=POLICY_COLOURS, points="all",
                  category_orders={"scenario": order})
     fig.update_traces(marker=dict(size=4, opacity=0.6))
-    fig.update_layout(yaxis_title=METRICS[metric][0], xaxis_title=None, title=dict(text="Every run", font=dict(size=13)))
+    fig.update_layout(yaxis_title=METRICS[metric][0], xaxis_title=None)
     chart(fig, height=340)
 
 section("Paired differences", "Priority rule minus FCFS, run by run")
@@ -110,4 +117,4 @@ st.markdown("<div class='small'>\"Clear\" means the interval does not cross zero
 st.download_button("Download all run results (CSV)", s.to_csv(index=False).encode(), "simulation_run_summary.csv",
                    "text/csv")
 
-footer()
+footer(("views/data_limits.py", "Data and limits", "Where do the numbers come from, and what can they not prove?"))
