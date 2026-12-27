@@ -1,16 +1,32 @@
+import plotly.graph_objects as go
 import streamlit as st
 from plotly.subplots import make_subplots
 
 from common import (C, EQUIPMENT, FIRST_HOUR, LAST_HOUR, UNIT_COLOURS, census, chart, footer, page, q, section,
                     sidebar_controls)
 
-page("Resources over time", "Beds, nurses and equipment across the simulated month, set against the patients who needed them.")
+page("Resources over time", "When do beds, nurses or equipment run short?")
 scenario, policy = sidebar_controls()
+
+cen = census(scenario, policy)
+section("The month at a glance", "Fullest hour of each day")
+g = cen[cen.unit.isin(C.BEDDED_UNITS) & (cen.hour <= LAST_HOUR)].assign(day=lambda d: d.hour // 24 + 1,
+                                              pct=lambda d: d.beds_occupied / d.beds_capacity * 100)
+g = g.pivot_table(index="unit", columns="day", values="pct", aggfunc="max").reindex(C.BEDDED_UNITS)
+fig = go.Figure(go.Heatmap(z=g.values, x=g.columns, y=g.index, zmin=0, zmax=100, xgap=3, ygap=3,
+                           colorscale=[[0, "#F1F8F7"], [0.5, "#8CC9C2"], [0.85, "#0F766E"], [1, "#083B37"]],
+                           colorbar=dict(title="% full", thickness=10),
+                           hovertemplate="%{y}, day %{x}<br>%{z:.0f}% full at the fullest hour<extra></extra>"))
+fig.add_vline(x=C.WARMUP_DAYS + 0.5, line=dict(color="#6B7785", width=1.5, dash="dot"))
+fig.update_layout(xaxis=dict(title="Simulated day", dtick=7, tick0=7), yaxis=dict(autorange="reversed"))
+chart(fig, height=230, legend_below=False)
+st.markdown("<div class='small'>Darker means fuller. Days left of the dotted line are the start-up week. "
+            "Pick a unit below to see its days in detail.</div>", unsafe_allow_html=True)
+st.write("")
 
 c1, c2 = st.columns([1.4, 1], vertical_alignment="bottom")
 unit = c1.segmented_control("Unit", C.BEDDED_UNITS, default="Intensive Care") or "Intensive Care"
 days = c2.slider("Days", 1, C.WINDOW_DAYS, (1, C.WINDOW_DAYS))
-cen = census(scenario, policy)
 lo, hi = (days[0] - 1) * 24, min(days[1] * 24, LAST_HOUR + 1)
 c = cen[(cen.unit == unit) & (cen.hour >= lo) & (cen.hour < hi)]
 x = c.hour / 24 + 1
@@ -41,7 +57,7 @@ if lo < FIRST_HOUR:
 fig.update_layout(bargap=0)
 fig.update_annotations(font_size=12, x=0, xanchor="left")
 fig.update_xaxes(title_text="Simulated day", row=3, col=1)
-chart(fig, height=560)
+chart(fig, height=570, legend_y=1.06)
 st.markdown("<div class='small'>When the coloured line touches the top of the grey area, the unit is full. "
             "When it rises above the black line, there are not enough nurses.</div>", unsafe_allow_html=True)
 
@@ -55,7 +71,7 @@ for i, name in enumerate(EQUIPMENT, start=1):
     fig.add_scatter(x=d.hour / 24 + 1, y=d.beds_occupied, line=dict(color="#475569", width=1.6), showlegend=(i == 1),
                     name="In use", row=1, col=i)
 fig.update_annotations(font_size=12)
-chart(fig, height=260)
+chart(fig, height=280, legend_y=1.16)
 
 section("Resources in this scenario")
 cap = q("select unit, beds, day_nurses_rostered, night_nurses_rostered, nurse_ratio from fact_bed_capacity where scenario=?",
@@ -69,4 +85,4 @@ b.dataframe(eqn.rename(columns={"equipment_type": "Equipment", "n": "Items"}), h
 st.markdown(f"<div class='small'>Sized to cover {C.CAPACITY_PERCENTILE}% of hours of expected demand. "
             f"Each nurse has a {C.ABSENCE_RATE:.0%} chance of being absent on a shift.</div>", unsafe_allow_html=True)
 
-footer()
+footer(("views/compare.py", "Compare policies", "When beds run short, who should get the next one?"))
