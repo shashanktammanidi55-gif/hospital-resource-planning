@@ -3,6 +3,11 @@ import streamlit as st
 
 st.set_page_config(page_title="Hospital Resource Planning", layout="wide")
 
+# keep the chosen scenario and policy when moving through pages that do not show the pickers
+for name in ("scenario", "policy"):
+    if name in st.session_state:
+        st.session_state[name] = st.session_state[name]
+
 pages = {
     "Introduction": [st.Page("views/home.py", title="Overview", default=True)],
     "Dashboard": [
