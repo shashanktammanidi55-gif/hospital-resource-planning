@@ -11,23 +11,25 @@ This is a research prototype, not for clinical use.
 
 ## Run it
 
-You need Python 3.14.
+Download or unzip the whole folder, then double-click one file. Python and the packages are set up inside the folder on
+first use, so there is nothing to install yourself.
 
-**Windows**
+| File | What it does |
+|---|---|
+| `Start (Windows).bat` or `Start (Mac).command` | Opens the dashboard with the saved results. Sets everything up the first time |
+| `Run everything (Windows).bat` or `Run everything (Mac).command` | Repeats every step from the raw data (about 5 minutes), then opens the dashboard |
 
-1. Double-click `setup.bat`. It installs the packages and builds the warehouse (about 5 minutes, first time only).
-2. Double-click `start.bat`. The dashboard opens at http://localhost:8510.
+A copy from GitHub has no saved warehouse, so the first Start also makes the results. If a full run fails, the earlier
+results stay in place. `READ ME FIRST.txt` covers security warnings and common problems.
 
-**macOS or Linux**
+**With your own Python 3.14**
 
 ```
-python3 -m venv .venv
-.venv/bin/python -m pip install -r requirements.txt
-.venv/bin/python run_all.py
-.venv/bin/python -m streamlit run app/main.py
+python -m pip install -r requirements.txt
+python run_all.py
+python -m streamlit run app/main.py
+python -m pytest -q
 ```
-
-Run the tests with `python -m pytest -q`.
 
 ## What is inside
 
@@ -39,7 +41,9 @@ Run the tests with `python -m pytest -q`.
 | `src/model.py` | Builds simulated resources and runs the discrete-event simulation |
 | `src/run_experiments.py` | Runs 3 scenarios x 30 runs x 2 policies |
 | `src/measure_update_delay.py` | Measures the time from a new record to the screen |
+| `src/results.py` | Swaps in new results only when a full run has worked |
 | `run_all.py` | Runs all of the above in order |
+| `launcher/` | Setup and start-up used by the one-click files |
 | `app/` | The dashboard (6 pages) |
 | `tests/` | 14 tests |
 | `outputs/` | Results table and dashboard screenshots |
