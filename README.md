@@ -60,13 +60,16 @@ Run the tests with `python -m pytest -q`.
 
 ## Dashboard pages
 
+The dashboard follows a bed manager asking one question: is there a bed, a nurse and the right equipment for the
+next patient?
+
 | Page | Shows |
 |---|---|
-| Overview | What the prototype is, how it works and the main result |
-| 1 Hospital now | One hour of the simulated hospital: free beds, nurses, equipment, waiting list and alerts |
-| 2 Patient flow | Real patient journeys, length of stay and arrival times |
-| 3 Resources over time | Beds, nurses, waiting and equipment across the month |
-| 4 Compare policies | Results over 30 runs with 95% confidence intervals |
+| Overview | The patient's path to a bed, who the dashboard helps, the main result and how it works |
+| 1 Hospital now | One hour of the simulated hospital: a map of every bed, alerts, equipment and the waiting list |
+| 2 Patient flow | The most common routes, every move between units, length of stay and arrival times |
+| 3 Resources over time | The month at a glance, then beds, nurses, waiting and equipment for each unit |
+| 4 Compare policies | How the two rules order a queue, and results over 30 runs with 95% confidence intervals |
 | 5 Data and limits | Data sources, quality checks, assumptions, warehouse tables, update delay and limits |
 
 ## Results
