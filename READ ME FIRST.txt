@@ -1,0 +1,39 @@
+HOSPITAL RESOURCE PLANNING
+
+Before you start
+  Unzip the whole folder first. Do not open files from inside the zip.
+  Put it somewhere simple, such as the Desktop.
+  You need the internet the first time only, and about 1.5 GB of free space.
+  You do not need to install anything yourself.
+
+Open the project
+  Windows:  double-click  Start (Windows)
+  Mac:      double-click  Start (Mac)
+
+  The first time takes a few minutes. After that it opens straight away.
+  The dashboard opens in your web browser.
+  Keep the black or white text window open while you use it. Close it to stop.
+
+Repeat the whole process
+  Windows:  double-click  Run everything (Windows)
+  Mac:      double-click  Run everything (Mac)
+
+  This starts from the raw data, makes all results again and opens the project.
+  It takes about 5 minutes. If it fails, the earlier results stay in place.
+  Close the dashboard window before you use it.
+
+If your computer shows a warning
+  Windows:  choose  More info,  then  Run anyway.
+  Mac:      close the message, open System Settings, choose Privacy & Security,
+            scroll down and choose  Open Anyway.  On older Macs, right-click the
+            file and choose  Open.
+
+If something goes wrong
+  Read the message in the text window. It says what to do.
+  If setup stopped part way, double-click Start again. It carries on.
+  If it still fails, delete the folder called  runtime  and double-click Start.
+
+Works on
+  Windows 10 (version 1803 or later), Windows 11, and macOS 12 or later.
+
+What the project does, its data and its results are described in README.md.
