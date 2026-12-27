@@ -5,10 +5,11 @@ import plotly.graph_objects as go
 import streamlit as st
 
 import live
+import visuals
 from common import (C, CLASS_NAMES, EQUIPMENT, FIRST_HOUR, LAST_HOUR, UNIT_COLOURS, census, chart, demo_events,
                     demo_requests, footer, hour_label, note, page, section, shift_of, sidebar_controls)
 
-page("Hospital now", "What a bed manager would see at one moment: free capacity, who is waiting and what needs action.")
+page("Hospital now", "Where is there room for the next patient, and who is waiting?")
 scenario, policy = sidebar_controls()
 live.ensure_tables()
 
@@ -127,6 +128,12 @@ def render(h, delay_ms=None):
         k[5].metric("Diverted so far", int(((req.diverted_h.notna()) & (req.diverted_h <= h)).sum()),
                     help="New admissions sent to another hospital")
 
+    section("Bed map", "Every bed, unit by unit")
+    if len(beds):
+        visuals.bed_map(beds.set_index("unit").reindex([u for u in C.BEDDED_UNITS if u in unit_filter]).reset_index())
+    else:
+        st.markdown("Pick at least one unit in the sidebar.")
+
     left, right = st.columns([1, 1.25], gap="large")
     with left:
         section("Alerts")
@@ -200,7 +207,7 @@ def render(h, delay_ms=None):
 with st.expander("How to use this page"):
     st.markdown("""
 1. Pick a day and hour, or press **Play** to watch the hours go by.
-2. Read the six numbers at the top.
+2. Read the numbers, then the bed map. Outlined tiles are beds a patient could use now.
 3. Red alerts need action now. Amber alerts are early warnings.
 4. Use the waiting list to see who is affected.
 """)
@@ -227,4 +234,4 @@ if st.session_state.playing:
 else:
     render(st.session_state.hour)
 
-footer()
+footer(("views/flow.py", "Patient flow", "Where do these patients come from, and where do they go?"))
