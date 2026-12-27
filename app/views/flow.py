@@ -2,10 +2,10 @@ import plotly.express as px
 import plotly.graph_objects as go
 import streamlit as st
 
-from common import C, UNIT_COLOURS, chart, footer, page, q, section, sidebar_controls
+import visuals
+from common import C, UNIT_COLOURS, chart, footer, page, q, section
 
-page("Patient flow", "How the real patients moved through the hospital. These journeys are the demand the simulation replays.")
-sidebar_controls()
+page("Patient flow", "Which routes do patients take, and how long do they stay?")
 
 steps = q("select * from fact_pathway_step")
 adm = q("select * from fact_admission")
@@ -17,25 +17,44 @@ k[1].metric("Emergency admissions", f"{adm.is_emergency.mean():.0%}")
 k[2].metric("Used intensive care", f"{adm.uses_icu.astype(bool).mean():.0%}")
 k[3].metric("Median stay", f"{adm.los_h.median() / 24:.1f} days")
 
-section("Journeys", "Where patients went next")
-max_steps = st.select_slider("Steps to show", options=[2, 3, 4, 5], value=3)
+section("Common routes", "Six routes that cover most stays")
+beds_only = steps[steps.unit != "Discharge Lounge"]
+covered = visuals.routes(beds_only)
+st.html(visuals.key([(UNIT_COLOURS[u], u) for u in C.UNIT_ORDER]))
+st.markdown(f"<div class='small'>These six routes cover {covered} of {beds_only.hadm_id.nunique()} hospital stays. "
+            f"Bar length is the typical (median) time in each unit.</div>", unsafe_allow_html=True)
+
+section("Journeys", "Every route, move by move")
+max_steps = st.select_slider("Steps to show", options=[2, 3, 4, 5], value=3, width=420)
 paths = steps.sort_values(["hadm_id", "step"]).groupby("hadm_id").unit.apply(list)
+ENDS = ("Discharge", "More moves")
 links = {}
 for p in paths:
-    p = [u for u in p if u != "Discharge Lounge"][:max_steps] + ["Discharge"]
+    p = [u for u in p if u != "Discharge Lounge"]
+    p = p[:max_steps] + ["More moves" if len(p) > max_steps else "Discharge"]
     for i in range(len(p) - 1):
-        key = (f"{p[i]}|{i + 1}", "Discharge" if p[i + 1] == "Discharge" else f"{p[i + 1]}|{i + 2}")
+        key = (f"{p[i]}|{i + 1}", p[i + 1] if p[i + 1] in ENDS else f"{p[i + 1]}|{i + 2}")
         links[key] = links.get(key, 0) + 1
-nodes = sorted({n for k_ in links for n in k_}, key=lambda n: (n == "Discharge", n.split("|")[-1], n))
+nodes = sorted({n for k_ in links for n in k_}, key=lambda n: (n in ENDS, n.split("|")[-1], n))
 idx = {n: i for i, n in enumerate(nodes)}
+
+
+def tint(node, alpha=0.26):
+    """Band colour: the unit the patients are leaving."""
+    c = UNIT_COLOURS.get(node.split("|")[0], "#4B5563").lstrip("#")
+    return f"rgba({int(c[:2], 16)},{int(c[2:4], 16)},{int(c[4:], 16)},{alpha})"
+
+
 fig = go.Figure(go.Sankey(
     arrangement="snap",
     node=dict(label=[n.split("|")[0] for n in nodes], color=[UNIT_COLOURS.get(n.split("|")[0], "#4B5563") for n in nodes],
               pad=16, thickness=14, line=dict(width=0)),
     link=dict(source=[idx[a] for a, b in links], target=[idx[b] for a, b in links], value=list(links.values()),
-              color="rgba(148,163,184,0.28)")))
+              color=[tint(a) for a, b in links],
+              hovertemplate="%{source.label} to %{target.label}: %{value} stays<extra></extra>")))
 chart(fig, height=430, legend_below=False)
-st.markdown("<div class='small'>Read left to right: each column is the next move. Thicker bands mean more admissions. "
+st.markdown("<div class='small'>Read left to right: each column is the next move. Thicker bands mean more admissions, "
+            "and the colour shows the unit they are leaving. "
             "Time in the discharge lounge is left out because it needs no bed.</div>", unsafe_allow_html=True)
 
 c1, c2 = st.columns(2, gap="large")
@@ -72,6 +91,6 @@ fig = px.bar(need.reset_index().melt(id_vars="unit", var_name="Equipment", value
 fig.update_layout(xaxis_title=None, yaxis_title="% of stays", legend_title=None)
 chart(fig, height=300)
 st.markdown("<div class='small'>Ventilator use comes from the records. Monitor and pump needs follow simple stated "
-            "rules (see page 5).</div>", unsafe_allow_html=True)
+            "rules (see Data and limits).</div>", unsafe_allow_html=True)
 
-footer()
+footer(("views/resources.py", "Resources over time", "When do beds, nurses or equipment run short?"))
