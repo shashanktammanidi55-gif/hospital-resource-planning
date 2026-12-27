@@ -2,10 +2,9 @@ import pandas as pd
 import plotly.express as px
 import streamlit as st
 
-from common import C, DATASET_URL, DOI_URL, LICENCE_URL, chart, connect, footer, page, q, section, sidebar_controls
+from common import C, DATASET_URL, DOI_URL, LICENCE_URL, chart, connect, footer, page, q, section
 
 page("Data and limits", "Where the numbers come from, how they were checked, and what they cannot prove.")
-sidebar_controls()
 
 SECTIONS = ["Sources", "Quality checks", "Assumptions", "Warehouse", "Update delay", "Limits"]
 part = st.segmented_control("Section", SECTIONS, default="Sources", label_visibility="collapsed") or SECTIONS[0]
